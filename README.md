@@ -9,6 +9,12 @@ Teedy is an open source, lightweight document management system for individuals 
 
 **学号：242210709111**
 
+## 开发看板（第3章实验）
+
+- GitHub Projects 开发看板（User Story / Todo / In Progress / Done）：https://github.com/users/Yhaxy/projects/2
+- 用户故事：US1 文档管理与搜索、US2 标签系统、US3 用户与组权限管理（见看板 User Story 列）
+- 各用户故事的可执行任务见看板 Todo 列，开发过程中通过 In Progress / Done 跟踪进度
+
 <hr />
 <h2 align="center">
   ✨ <a href="https://github.com/users/jendib/sponsorship">Sponsor this project if you use and appreciate it!</a> ✨
