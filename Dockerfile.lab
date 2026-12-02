@@ -1,0 +1,27 @@
+# Teedy 容器化（实验构建版）
+# 说明：官方 Dockerfile 基于 ubuntu:22.04 在容器内 apt 安装 OpenJDK11/ffmpeg/25 种
+# OCR 语言包（约 500MB）。本实验环境网络受限（<10KB/s），故改用官方
+# jetty:11.0.20-jre11 镜像作为基础——其 Java 11 + Jetty 11.0.20 与官方
+# Dockerfile 的运行时依赖完全一致，仅省略可选的 OCR/多媒体增强组件。
+# 注：基础镜像选用 jre17 变体——war 由 JDK 17 构建，JDK 11 的 ZipFile
+# 无法解析其部分条目（invalid CEN header），Jetty 11 官方支持 Java 17。
+FROM jetty:11.0.20-jre17
+
+LABEL maintainer="242210709111" description="Teedy docs-web on Jetty 11 (lab build)"
+
+ENV JAVA_OPTIONS "-Dfile.encoding=UTF-8 -Xmx1g"
+
+# Teedy 文档数据目录（docs.xml 中 docs.home=/data）
+USER root
+RUN mkdir -p /data && chown -R jetty:jetty /data
+
+# 部署 Jetty 上下文与应用 war
+ADD docs.xml /var/lib/jetty/webapps/docs.xml
+COPY docs-web/target/docs-web-*.war /var/lib/jetty/webapps/docs.war
+
+EXPOSE 8080
+
+USER jetty
+WORKDIR /var/lib/jetty
+
+CMD ["java", "-jar", "/usr/local/jetty/start.jar"]

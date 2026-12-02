@@ -1,0 +1,6 @@
+# Docker 构建上下文精简：只保留 Dockerfile、docs.xml 和构建产物 war
+.git
+node_modules
+**/target
+!docs-web/target/docs-web-*.war
+*.war

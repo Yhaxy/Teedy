@@ -4,6 +4,9 @@ LABEL maintainer="b.gamard@sismics.com"
 # Run Debian in non interactive mode
 ENV DEBIAN_FRONTEND noninteractive
 
+# Use Aliyun apt mirror for faster builds in China
+RUN sed -i 's|http://archive.ubuntu.com/ubuntu|https://mirrors.aliyun.com/ubuntu|g; s|http://security.ubuntu.com/ubuntu|https://mirrors.aliyun.com/ubuntu|g' /etc/apt/sources.list
+
 # Configure env
 ENV LANG C.UTF-8
 ENV LC_ALL C.UTF-8
