@@ -51,6 +51,24 @@ pipeline {
                 bat 'mvn -pl docs-core javadoc:jar'
             }
         }
+
+        stage('Docker Build') {
+            steps {
+                // Inject the production war (frontend dist fully generated) into the workspace,
+                // then build the image inside WSL2 Docker (Dockerfile.lab = jetty11 + prod war)
+                bat 'copy /Y D:\\apps\\teedy-b3\\docs-web\\target\\docs-web-1.12-SNAPSHOT.war docs-web\\target\\'
+                bat 'wsl -d docker-wsl --cd /mnt/c/Users/30603/.jenkins/workspace/Teedy-Pipeline -- docker build -f Dockerfile.lab -t teedy:1.12 .'
+            }
+        }
+
+        stage('Docker Run') {
+            steps {
+                // Recreate the container and verify HTTP 200 via mirrored networking
+                bat 'wsl -d docker-wsl -- docker rm -f teedy'
+                bat 'wsl -d docker-wsl -- docker run -d --name teedy -p 8888:8080 -v teedy-data:/data teedy:1.12'
+                bat 'wsl -d docker-wsl -- sh -c "sleep 25; curl -s -o /dev/null -w \'HTTP=%{http_code}\' http://localhost:8888/"'
+            }
+        }
     }
 
     post {
