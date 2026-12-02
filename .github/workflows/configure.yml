@@ -66,3 +66,50 @@ jobs:
             **/target/*.jar
             **/target/*.war
             !**/target/maven-status/**
+
+  # Chapter 8 lab: Docker image build & push to GHCR
+  # (Docker Hub is unreachable from our network; GHCR is the registry
+  #  the course project already uses - the docker push flow is identical)
+  docker-push:
+    runs-on: ubuntu-latest
+    needs: build-test-analyze
+    permissions:
+      contents: read
+      packages: write
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+
+      - name: Build production WAR (includes npm install + grunt via antrun)
+        run: mvn -Pprod -pl docs-web -am package -DskipTests
+
+      - name: Login to GHCR
+        run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u ${{ github.actor }} --password-stdin
+
+      - name: Build Teedy image
+        # Tag must be lowercase (ghcr.io requirement)
+        run: docker build -f Dockerfile.lab -t ghcr.io/yhaxy/teedy:1.12 -t ghcr.io/yhaxy/teedy:latest .
+
+      - name: Smoke test image
+        run: |
+          docker run -d --name teedy-test -p 8888:8080 ghcr.io/yhaxy/teedy:1.12
+          sleep 30
+          CODE=$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8888/)
+          echo "HTTP $CODE"
+          [ "$CODE" = "200" ]
+
+      - name: Push image to GHCR
+        run: docker push ghcr.io/yhaxy/teedy:1.12
