@@ -1,0 +1,66 @@
+# Teedy CI pipeline via GitHub Actions (Chapter 7 lab)
+# Student ID: 242210709111
+name: Teedy CI
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+jobs:
+  build-test-analyze:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+
+      - name: Maven Build
+        run: mvn clean package -DskipTests
+
+      - name: PMD Static Analysis
+        run: |
+          mvn -pl docs-core pmd:pmd -Dformat=xml
+          mvn -pl docs-core pmd:pmd -Dformat=html
+
+      - name: Run Tests
+        run: mvn -pl docs-core test -Dmaven.test.failure.ignore=true
+
+      - name: Generate Test Report
+        run: mvn -pl docs-core surefire-report:report
+
+      - name: Generate JavaDoc
+        run: mvn javadoc:jar
+
+      - name: Publish Unit Test Results
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: test-results
+          path: |
+            **/target/surefire-reports/TEST-*.xml
+            docs-core/target/site/surefire-report.html
+
+      - name: Publish PMD Report
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pmd-report
+          path: docs-core/target/pmd.html
+
+      - name: Publish Build Outputs (jar/war/javadoc.jar)
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: build-outputs
+          path: |
+            **/target/*.jar
+            **/target/*.war
+            !**/target/maven-status/**
