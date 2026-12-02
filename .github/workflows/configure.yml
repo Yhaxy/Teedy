@@ -37,7 +37,9 @@ jobs:
         run: mvn -pl docs-core surefire-report:report
 
       - name: Generate JavaDoc
-        run: mvn javadoc:jar
+        # docs-core only: the aggregate javadoc:jar would fail resolving
+        # inter-module SNAPSHOT deps that were never installed
+        run: mvn -pl docs-core javadoc:jar
 
       - name: Publish Unit Test Results
         uses: actions/upload-artifact@v4

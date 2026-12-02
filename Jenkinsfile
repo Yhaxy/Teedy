@@ -44,8 +44,8 @@ pipeline {
 
         stage('Generate JavaDoc') {
             steps {
-                // Produces *-javadoc.jar artifacts (configured in root pom)
-                bat 'mvn javadoc:jar'
+                // Produces docs-core-*-javadoc.jar (docs-core has no internal deps)
+                bat 'mvn -pl docs-core javadoc:jar'
             }
         }
     }
