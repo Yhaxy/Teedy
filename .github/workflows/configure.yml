@@ -93,6 +93,9 @@ jobs:
         with:
           node-version: '18'
 
+      - name: Install grunt-cli globally (antrun exec needs it on PATH)
+        run: npm install -g grunt-cli
+
       - name: Build production WAR (includes npm install + grunt via antrun)
         run: mvn -Pprod -pl docs-web -am package -DskipTests
 
