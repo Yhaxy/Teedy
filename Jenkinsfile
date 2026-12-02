@@ -66,7 +66,7 @@ pipeline {
                 // Recreate the container and verify HTTP 200 via mirrored networking
                 bat 'wsl -d docker-wsl -- docker rm -f teedy'
                 bat 'wsl -d docker-wsl -- docker run -d --name teedy -p 8888:8080 -v teedy-data:/data teedy:1.12'
-                bat 'wsl -d docker-wsl -- sh -c "sleep 25; curl -s -o /dev/null -w \'HTTP=%{http_code}\' http://localhost:8888/"'
+                bat 'wsl -d docker-wsl -- sh -c "sleep 25; curl -sI http://localhost:8888/ | head -1"'
             }
         }
     }
