@@ -27,8 +27,8 @@ jobs:
 
       - name: PMD Static Analysis
         run: |
-          mvn -pl docs-core pmd:pmd -Dformat=xml
-          mvn -pl docs-core pmd:pmd -Dformat=html
+          mvn -pl docs-core org.apache.maven.plugins:maven-pmd-plugin:3.14.0:pmd -Dformat=xml
+          mvn -pl docs-core org.apache.maven.plugins:maven-pmd-plugin:3.14.0:pmd -Dformat=html
 
       - name: Run Tests
         run: mvn -pl docs-core test -Dmaven.test.failure.ignore=true

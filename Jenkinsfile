@@ -23,9 +23,10 @@ pipeline {
 
         stage('PMD Static Analysis') {
             steps {
-                // XML report for Jenkins warnings parsing + HTML report for browsing
-                bat 'mvn -pl docs-core pmd:pmd -Dformat=xml'
-                bat 'mvn -pl docs-core pmd:pmd -Dformat=html'
+                // XML report for Jenkins warnings parsing + HTML report for browsing.
+                // Version pinned: 3.22+ requires Maven 3.6.3+, local tool is Maven 3.5.0
+                bat 'mvn -pl docs-core org.apache.maven.plugins:maven-pmd-plugin:3.14.0:pmd -Dformat=xml'
+                bat 'mvn -pl docs-core org.apache.maven.plugins:maven-pmd-plugin:3.14.0:pmd -Dformat=html'
             }
         }
 
