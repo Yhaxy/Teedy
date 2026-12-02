@@ -10,6 +10,8 @@ pipeline {
     }
 
     options {
+        // Requires timestamper plugin (installed in Jenkins)
+        timestamps()
         buildDiscarder(logRotator(numToKeepStr: '10'))
     }
 
