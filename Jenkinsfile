@@ -69,6 +69,16 @@ pipeline {
                 bat 'wsl -d docker-wsl -- sh -c "sleep 25; curl -sI http://localhost:8888/ | head -1"'
             }
         }
+
+        stage('Kubernetes Deploy') {
+            steps {
+                // Load the image into the minikube cluster, roll out, then smoke-check the NodePort
+                bat 'wsl -d docker-wsl -- minikube image load teedy:1.12'
+                bat 'wsl -d docker-wsl -- kubectl set image deployment/teedy teedy=teedy:1.12'
+                bat 'wsl -d docker-wsl -- kubectl rollout status deployment/teedy --timeout=180s'
+                bat 'wsl -d docker-wsl -- sh -c "curl -sI http://192.168.49.2:31948/ | head -1"'
+            }
+        }
     }
 
     post {
